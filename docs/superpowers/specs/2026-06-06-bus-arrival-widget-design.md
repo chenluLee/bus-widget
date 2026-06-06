@@ -127,7 +127,7 @@ struct ArrivalInfo: Codable {
 ### 4.3 存储
 
 - 用户配置：UserDefaults（App Group 共享容器）
-- API Key：Keychain（通过 App Group 共享给小组件）
+- API Key：Keychain（通过 Keychain Access Group 共享给小组件，需在 Xcode 中开启 Keychain Sharing 能力）
 - 到站数据缓存：UserDefaults（用于网络失败时显示）
 
 ## 5. 整体架构
@@ -174,7 +174,9 @@ WidgetKit Timeline Provider 启动
 
 ### 5.2 Timeline 刷新策略
 
-| 条件 | 下次刷新间隔 |
+> 注意：WidgetKit 的实际刷新时机由 iOS 系统决定，以下为请求的刷新间隔，系统可能延迟。
+
+| 条件 | 请求刷新间隔 |
 |------|-------------|
 | 有车即将到站（< 5min） | 30秒 |
 | 有车在路上（5-15min） | 1分钟 |
