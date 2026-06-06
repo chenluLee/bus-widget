@@ -1,0 +1,65 @@
+# 上海发布 API 测试记录
+
+> 测试时间：2026-06-06
+> 来源：https://github.com/JerryChin/shanghai-bus-api（已 Archived）
+
+## 项目状态
+
+项目 README 明确标注：**"由于以下 API 失效，本项目进入无限期存档状态。"**
+
+## 网络连通性测试
+
+### DNS 解析
+
+```bash
+$ nslookup shanghaicity.openservice.kankanews.com
+** server can't find shanghaicity.openservice.kankanews.com: NXDOMAIN
+```
+
+## 判定
+
+- 端点可达：否（DNS NXDOMAIN）
+- 数据返回：否
+- 到站时间字段：N/A
+- 结论：**失败**
+- 说明：域名 `shanghaicity.openservice.kankanews.com` 已不存在，API 完全下线。项目作者已确认并归档项目。
+
+## API 接口文档（已失效，仅记录备查）
+
+### 认证方式
+
+通过 Cookie 会话机制：
+1. 访问主页获取 Cookie
+2. 访问公交实时到站页面
+3. 之后可调用 API 接口
+
+### 接口列表
+
+| 功能 | URL | 方法 |
+|------|-----|------|
+| 查询线路编号 | `/public/bus/get` | POST |
+| 查询线路详情 | `/public/bus/mes/sid/${sid}` | GET |
+| 查询实时到站 | `/public/bus/Getstop` | POST |
+
+### 实时到站返回字段
+
+| 字段 | 含义 |
+|------|------|
+| `distance` | 下一班车距离（米） |
+| `stopdis` | 下一班车距离（站数） |
+| `terminal` | 车牌号 |
+| `time` | 预计到站（秒或 "xxx分钟" 格式） |
+
+## 随申行开放平台补充测试
+
+```bash
+$ curl -s --connect-timeout 10 -o /dev/null -w "HTTP %{http_code}" 'https://open-web.shmaas.cn/'
+HTTP 200
+```
+
+随申行平台域名可达，提供公交 API（`/api/v1/bst/findNearBusInfo` 等），但需要：
+- SHA1 签名认证
+- IP 白名单
+- 商务申请
+
+联系邮箱：DataBD@shmaas.cn

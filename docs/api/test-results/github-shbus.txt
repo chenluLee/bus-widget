@@ -1,0 +1,39 @@
+# shbus 库测试记录
+
+> 测试时间：2026-06-06
+> 来源：https://github.com/hebingchang/shanghai-realtime-bus
+
+## 安装
+
+跳过（后端不可达，安装无意义）
+
+## 网络连通性测试
+
+### DNS 解析
+
+```bash
+$ nslookup lbs.jt.sh.cn
+** server can't find lbs.jt.sh.cn: NXDOMAIN
+```
+
+### curl 测试
+
+```bash
+$ curl -v --connect-timeout 10 http://lbs.jt.sh.cn:8082/
+curl: (6) Could not resolve host: lbs.jt.sh.cn
+```
+
+## 判定
+
+- 安装成功：跳过（后端已下线）
+- 数据返回：否
+- 到站时间字段：N/A
+- 结论：**失败**
+- 说明：shbus 库依赖的后端服务 `lbs.jt.sh.cn:8082` 已完全下线，DNS 返回 NXDOMAIN。该库已不可用。
+
+## 备注
+
+- 库最后更新于 2019 年
+- 使用 AES 加密 Protobuf 与上海公交 APP 后端通信
+- 后端域名 `lbs.jt.sh.cn` 已不存在
+- 提供的数据字段：vehicle（车牌）、stops（剩余站数）、distance（距离米）、time（剩余秒数）— 字段设计完美匹配需求，但后端已不可用
