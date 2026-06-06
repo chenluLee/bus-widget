@@ -1,0 +1,102 @@
+# data.sh.gov.cn 实时到站接口测试记录
+
+> 测试时间：2026-06-06 10:28-10:35 (UTC+8)
+> 测试线路：沪南线
+> 测试站点：科技园（附近坐标）
+> 测试方向：往中山公园
+> 网络环境：上海本地网络（无 VPN）
+
+## 接口信息
+
+- **接口 ID**：O1518422872025001
+- **API URL**：`https://data.sh.gov.cn/interface/O1518422872025001`
+- **HTTP 方法**：POST
+- **认证方式**：Header 中传 `token`
+- **Content-Type**：`application/json`
+
+## 测试 1：基本 POST 请求
+
+### 请求
+
+```bash
+curl -v -X POST 'https://data.sh.gov.cn/interface/O1518422872025001' \
+  -H 'Content-Type: application/json' \
+  -H 'token: YOUR_TOKEN' \
+  -d '{
+    "cityCode": "021",
+    "isGetStopArrive": "1",
+    "lon": "121.59",
+    "lat": "31.20",
+    "nearRadiusDistance": "1000",
+    "coordinateType": "gcj02"
+  }'
+```
+
+### 响应
+
+```
+HTTP/1.1 200
+Content-Type: application/json;charset=UTF-8
+
+{"code":"999999","message":"获取数据资源异常","data":null}
+```
+
+## 测试 2：GET 请求（验证 URL 格式）
+
+### 请求
+
+```bash
+curl -s -X GET 'https://data.sh.gov.cn/interface/O1518422872025001?cityCode=021&isGetStopArrive=1&lon=121.59&lat=31.20&nearRadiusDistance=1000&coordinateType=gcj02' \
+  -H 'token: YOUR_TOKEN'
+```
+
+### 响应
+
+```json
+{"timestamp":"2026-06-06T02:32:57.734+00:00","status":405,"error":"Method Not Allowed","path":"/opendata-api/gateway/opendata/get/O1518422872025001"}
+```
+
+### 关键发现
+
+GET 请求的 405 响应揭示了内部路由路径：`/opendata-api/gateway/opendata/get/O1518422872025001`
+确认只支持 POST 方法。
+
+## 测试 3：直接访问内部路径
+
+### 请求
+
+```bash
+curl -s -X POST 'https://data.sh.gov.cn/opendata-api/gateway/opendata/get/O1518422872025001' \
+  -H 'Content-Type: application/json' \
+  -H 'token: YOUR_TOKEN' \
+  -d '{"cityCode":"021","isGetStopArrive":"1","lon":"121.59","lat":"31.20","nearRadiusDistance":"1000","coordinateType":"gcj02"}'
+```
+
+### 响应
+
+返回 WAF 反爬虫 HTML 页面（含 `$_ts` JavaScript 变量和混淆脚本），说明直接访问内部路径被 WAF 拦截。
+
+## 测试 4：不同城市编码
+
+使用 `cityCode: "310000"` — 结果相同：`{"code":"999999","message":"获取数据资源异常","data":null}`
+
+## 测试 5：空 body
+
+发送 `{}` — 结果相同：`{"code":"999999","message":"获取数据资源异常","data":null}`
+
+## 判定
+
+- HTTP 状态码：200（所有 POST 请求）
+- 到站时间字段：**未获取到**（所有请求均返回业务错误）
+- Token 认证：**通过**（无认证错误）
+- 结论：**失败**
+- 说明：API 接口可达，token 认证有效，但后端数据源返回异常。可能原因：
+  1. 后端数据服务故障或维护中
+  2. 需要先在平台上提交接口使用申请（页面存在申请表单）
+  3. 接口参数格式或值不匹配，但空 body 也返回相同错误，排除参数问题
+
+## 后续行动
+
+1. 测试 GitHub 开源替代方案（shbus 库）
+2. 如替代方案也失败，测试上海发布 API
+3. 在验证报告中汇总所有结果
